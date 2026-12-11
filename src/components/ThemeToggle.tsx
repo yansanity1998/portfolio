@@ -15,7 +15,7 @@ export default function ThemeToggle({
   align = 'right',
   compact = false,
 }: ThemeToggleProps) {
-  const { theme, setTheme, accentColor, setAccentColor, isCustomAccent } = useTheme()
+  const { theme, toggleTheme, accentColor, setAccentColor, isCustomAccent } = useTheme()
   const [paletteOpen, setPaletteOpen] = useState(false)
   const popoverRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -107,46 +107,25 @@ export default function ThemeToggle({
           )}
         </button>
 
-        {/* Light Mode Button */}
+        {/* Single Dark / Light Mode Toggle Button */}
         <button
           type="button"
           onClick={(e) => {
             const rect = e.currentTarget.getBoundingClientRect()
-            setTheme('light', {
+            toggleTheme({
               x: rect.left + rect.width / 2,
               y: rect.top + rect.height / 2,
             })
           }}
-          title="Light mode"
-          aria-label="Light mode"
-          className={`flex ${btnSizeClass} items-center justify-center rounded-full transition-all duration-200 cursor-pointer ${
-            theme === 'light'
-              ? 'bg-[var(--bg-pill)] text-[var(--text-primary)] shadow-xs scale-105'
-              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
-          }`}
+          title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          className={`flex ${btnSizeClass} items-center justify-center rounded-full transition-all duration-200 cursor-pointer bg-[var(--bg-pill)] text-[var(--text-primary)] shadow-xs hover:scale-105 hover:bg-[var(--bg-surface-hover)]`}
         >
-          <Sun className={iconSizeClass} />
-        </button>
-
-        {/* Dark Mode Button */}
-        <button
-          type="button"
-          onClick={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect()
-            setTheme('dark', {
-              x: rect.left + rect.width / 2,
-              y: rect.top + rect.height / 2,
-            })
-          }}
-          title="Dark mode"
-          aria-label="Dark mode"
-          className={`flex ${btnSizeClass} items-center justify-center rounded-full transition-all duration-200 cursor-pointer ${
-            theme === 'dark'
-              ? 'bg-[var(--bg-pill)] text-[var(--text-primary)] shadow-xs scale-105'
-              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
-          }`}
-        >
-          <Moon className={iconSizeClass} />
+          {theme === 'light' ? (
+            <Sun className={iconSizeClass} />
+          ) : (
+            <Moon className={iconSizeClass} />
+          )}
         </button>
       </div>
 

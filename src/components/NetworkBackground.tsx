@@ -81,17 +81,17 @@ export default function NetworkBackground() {
     const initNodes = () => {
       nodes.length = 0
       const isMobile = width < 768
-      const count = isMobile ? 30 : Math.floor((width * height) / 25000)
-      const clampedCount = Math.max(26, Math.min(count, 55))
+      const count = isMobile ? 16 : Math.floor((width * height) / 48000)
+      const clampedCount = Math.max(14, Math.min(count, 28))
 
       for (let i = 0; i < clampedCount; i++) {
-        const isHub = Math.random() < 0.16
+        const isHub = Math.random() < 0.12
         nodes.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: (Math.random() - 0.5) * 0.35,
-          radius: isHub ? 2.5 : Math.random() * 1.3 + 1.2,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: (Math.random() - 0.5) * 0.18,
+          radius: isHub ? 1.6 : Math.random() * 0.8 + 0.8,
           isHub,
           pulsePhase: Math.random() * Math.PI * 2,
           connectedToMouse: 0,
@@ -112,10 +112,12 @@ export default function NetworkBackground() {
     resize()
     window.addEventListener('resize', resize)
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
     let lastTime = performance.now()
-    const maxDist = width < 768 ? 110 : 145
+    const maxDist = width < 768 ? 95 : 120
     const maxDistSq = maxDist * maxDist
-    const mouseRadius = width < 768 ? 135 : 180
+    const mouseRadius = width < 768 ? 100 : 130
     const mouseRadiusSq = mouseRadius * mouseRadius
 
     const render = (time: number) => {
@@ -128,57 +130,59 @@ export default function NetworkBackground() {
       const [r, g, b] = rgb
 
       const lineBaseAlpha = isCustom
-        ? isLight ? 0.22 : 0.28
-        : isLight ? 0.12 : 0.18
+        ? isLight ? 0.08 : 0.1
+        : isLight ? 0.05 : 0.07
       const nodeBaseAlpha = isCustom
-        ? isLight ? 0.65 : 0.75
-        : isLight ? 0.35 : 0.55
+        ? isLight ? 0.22 : 0.26
+        : isLight ? 0.15 : 0.2
 
-      // 1. Update positions & subtle magnetic mouse pull
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i]
-        n.x += n.vx * (dt * 60)
-        n.y += n.vy * (dt * 60)
-        n.pulsePhase += dt * 1.5
+      // 1. Update positions & subtle mouse proximity
+      if (!prefersReducedMotion) {
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i]
+          n.x += n.vx * (dt * 60)
+          n.y += n.vy * (dt * 60)
+          n.pulsePhase += dt * 1.5
 
-        // Check proximity to mouse
-        if (mouse.active) {
-          const mdx = mouse.x - n.x
-          const mdy = mouse.y - n.y
-          const mdSq = mdx * mdx + mdy * mdy
-          if (mdSq < mouseRadiusSq) {
-            const dist = Math.sqrt(mdSq)
-            const factor = 1 - dist / mouseRadius
-            n.connectedToMouse = factor
-            // Gentle magnetic attraction
-            n.x += mdx * 0.012 * factor
-            n.y += mdy * 0.012 * factor
+          // Check proximity to mouse
+          if (mouse.active) {
+            const mdx = mouse.x - n.x
+            const mdy = mouse.y - n.y
+            const mdSq = mdx * mdx + mdy * mdy
+            if (mdSq < mouseRadiusSq) {
+              const dist = Math.sqrt(mdSq)
+              const factor = 1 - dist / mouseRadius
+              n.connectedToMouse = factor
+              // Very gentle attraction
+              n.x += mdx * 0.004 * factor
+              n.y += mdy * 0.004 * factor
+            } else {
+              n.connectedToMouse = Math.max(0, n.connectedToMouse - dt * 3)
+            }
           } else {
             n.connectedToMouse = Math.max(0, n.connectedToMouse - dt * 3)
           }
-        } else {
-          n.connectedToMouse = Math.max(0, n.connectedToMouse - dt * 3)
-        }
 
-        if (n.x < 5) {
-          n.x = 5
-          n.vx = Math.abs(n.vx)
-        } else if (n.x > width - 5) {
-          n.x = width - 5
-          n.vx = -Math.abs(n.vx)
-        }
+          if (n.x < 5) {
+            n.x = 5
+            n.vx = Math.abs(n.vx)
+          } else if (n.x > width - 5) {
+            n.x = width - 5
+            n.vx = -Math.abs(n.vx)
+          }
 
-        if (n.y < 5) {
-          n.y = 5
-          n.vy = Math.abs(n.vy)
-        } else if (n.y > height - 5) {
-          n.y = height - 5
-          n.vy = -Math.abs(n.vy)
+          if (n.y < 5) {
+            n.y = 5
+            n.vy = Math.abs(n.vy)
+          } else if (n.y > height - 5) {
+            n.y = height - 5
+            n.vy = -Math.abs(n.vy)
+          }
         }
       }
 
       // 2. Draw connecting lines between nodes
-      ctx.lineWidth = 0.8
+      ctx.lineWidth = 0.6
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i]
         for (let j = i + 1; j < nodes.length; j++) {
@@ -199,116 +203,37 @@ export default function NetworkBackground() {
         }
       }
 
-      // 3. Draw SHOWY connections to mouse cursor
-      if (mouse.active) {
+      // 3. Draw subtle connections near mouse cursor
+      if (mouse.active && !prefersReducedMotion) {
+        ctx.lineWidth = 0.6
         for (let i = 0; i < nodes.length; i++) {
           const n = nodes[i]
-          if (n.connectedToMouse > 0.02) {
+          if (n.connectedToMouse > 0.05) {
             const factor = n.connectedToMouse
-
-            // Outer vibrant glow stroke
-            ctx.lineWidth = 2.4
-            ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${factor * (isCustom ? 0.45 : 0.3)})`
-            ctx.beginPath()
-            ctx.moveTo(n.x, n.y)
-            ctx.lineTo(mouse.x, mouse.y)
-            ctx.stroke()
-
-            // Inner bright laser line
-            ctx.lineWidth = 1.3
-            ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${factor * (isCustom ? 0.9 : 0.75)})`
+            ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${factor * (isCustom ? 0.16 : 0.11)})`
             ctx.beginPath()
             ctx.moveTo(n.x, n.y)
             ctx.lineTo(mouse.x, mouse.y)
             ctx.stroke()
           }
         }
-
-        // Draw interactive Cursor Beacon (Hub node at mouse position)
-        const mousePulse = Math.sin(time * 0.005) * 1.5
-        const beaconRing = 10 + mousePulse
-
-        // Ambient radial glow behind cursor
-        const mouseGlow = ctx.createRadialGradient(mouse.x, mouse.y, 2, mouse.x, mouse.y, 45)
-        mouseGlow.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${isCustom ? 0.4 : 0.25})`)
-        mouseGlow.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`)
-        ctx.fillStyle = mouseGlow
-        ctx.beginPath()
-        ctx.arc(mouse.x, mouse.y, 45, 0, Math.PI * 2)
-        ctx.fill()
-
-        // Outer beacon ring
-        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${isCustom ? 0.75 : 0.55})`
-        ctx.lineWidth = 1.2
-        ctx.beginPath()
-        ctx.arc(mouse.x, mouse.y, beaconRing, 0, Math.PI * 2)
-        ctx.stroke()
-
-        // Center beacon spark dot
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${isCustom ? 0.95 : 0.85})`
-        ctx.beginPath()
-        ctx.arc(mouse.x, mouse.y, 3.2, 0, Math.PI * 2)
-        ctx.fill()
       }
 
-      // 4. Draw nodes (dots, energized mouse-connected nodes, and hub target rings)
+      // 4. Draw minimal nodes
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i]
         const factor = n.connectedToMouse
 
-        // Base or energized size
-        const currentRadius = n.radius + factor * 1.6
-        const currentAlpha = Math.min(1, nodeBaseAlpha + factor * 0.4)
+        const currentRadius = n.radius + factor * 0.4
+        const currentAlpha = Math.min(0.45, nodeBaseAlpha + factor * 0.12)
 
-        // Center dot
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${currentAlpha})`
         ctx.beginPath()
         ctx.arc(n.x, n.y, currentRadius, 0, Math.PI * 2)
         ctx.fill()
-
-        // If energized by mouse hover, draw a showy target halo
-        if (factor > 0.15) {
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${factor * (isCustom ? 0.85 : 0.65)})`
-          ctx.lineWidth = 1.2
-          ctx.beginPath()
-          ctx.arc(n.x, n.y, currentRadius + 5, 0, Math.PI * 2)
-          ctx.stroke()
-
-          // Subtle radial glow
-          const energizedGlow = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, 14)
-          energizedGlow.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${factor * 0.35})`)
-          energizedGlow.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`)
-          ctx.fillStyle = energizedGlow
-          ctx.beginPath()
-          ctx.arc(n.x, n.y, 14, 0, Math.PI * 2)
-          ctx.fill()
-        }
-
-        // Hub nodes with concentric target ring
-        if (n.isHub && factor <= 0.15) {
-          const ringPulse = Math.sin(n.pulsePhase) * 1.1
-          const ringRadius = 6.5 + ringPulse
-          const ringAlpha = (0.35 + Math.sin(n.pulsePhase) * 0.15) * (isCustom ? 0.9 : 0.6)
-
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${ringAlpha})`
-          ctx.lineWidth = 1
-          ctx.beginPath()
-          ctx.arc(n.x, n.y, ringRadius, 0, Math.PI * 2)
-          ctx.stroke()
-
-          if (isCustom) {
-            const grad = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, 16)
-            grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.18)`)
-            grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`)
-            ctx.fillStyle = grad
-            ctx.beginPath()
-            ctx.arc(n.x, n.y, 16, 0, Math.PI * 2)
-            ctx.fill()
-          }
-        }
       }
 
-      if (!document.hidden) {
+      if (!document.hidden && !prefersReducedMotion) {
         animationFrameId = requestAnimationFrame(render)
       }
     }
