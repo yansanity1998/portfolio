@@ -17,7 +17,8 @@ export default function GalleryBookCarousel() {
     typeof window !== 'undefined' ? window.innerWidth < 640 : false,
   )
   const flipKeyRef = useRef(0)
-  const { isCustomAccent } = useTheme()
+  const { theme, isCustomAccent } = useTheme()
+  const isLight = theme === 'light'
 
   const total = galleryImages.length
 
@@ -185,7 +186,9 @@ export default function GalleryBookCarousel() {
           {/* Active Center Open-Book Spread */}
           <div
             style={{ zIndex: 30, perspective: '1400px' }}
-            className="relative flex h-full w-full shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+            className={`relative flex h-full w-full ${
+              isLight ? '' : 'shadow-[0_18px_40px_rgba(0,0,0,0.55)]'
+            }`}
           >
             {/* Left Page */}
             <div

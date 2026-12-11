@@ -18,7 +18,8 @@ export default function ProjectShowcaseCarousel() {
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false,
   )
-  const { isCustomAccent } = useTheme()
+  const { theme, isCustomAccent } = useTheme()
+  const isLight = theme === 'light'
 
   const total = projects.length
 
@@ -107,10 +108,16 @@ export default function ProjectShowcaseCarousel() {
                   if (!isCenter) setActiveIndex(idx)
                 }}
                 style={{ zIndex }}
-                className={`absolute h-[220px] w-[300px] sm:h-[320px] sm:w-[490px] overflow-hidden rounded-lg border bg-zinc-950 shadow-2xl ${
+                className={`absolute h-[220px] w-[300px] sm:h-[320px] sm:w-[490px] overflow-hidden rounded-lg border bg-zinc-950 ${
+                  isLight ? 'shadow-none' : 'shadow-2xl'
+                } ${
                   isCenter
-                    ? 'border-white/25 cursor-default'
-                    : 'border-white/10 cursor-pointer'
+                    ? isLight
+                      ? 'border-black/15 cursor-default'
+                      : 'border-white/25 cursor-default'
+                    : isLight
+                      ? 'border-black/10 cursor-pointer'
+                      : 'border-white/10 cursor-pointer'
                 }`}
               >
                 <img
