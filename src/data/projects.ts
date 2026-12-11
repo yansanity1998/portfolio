@@ -31,7 +31,7 @@ const osasImages = Object.entries(
 
 export const projects: Project[] = [
   {
-    title: "Iligan E-Trabaho",
+    title: "Iligan eTrabaho",
     role: "Full Stack Developer",
     techStack: ["React", "JSX", "Laravel", "MySQL"],
     images: [jobmarket2, jobmarket1],

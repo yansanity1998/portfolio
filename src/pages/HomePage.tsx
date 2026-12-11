@@ -9,6 +9,8 @@ import { FaGithub, FaLinkedin, FaFacebook } from 'react-icons/fa'
 import { useTheme } from '../context/ThemeContext'
 import MonkeytypeBio from '../components/MonkeytypeBio'
 import CountUp from '../components/CountUp'
+import ProjectShowcaseCarousel from '../components/ProjectShowcaseCarousel'
+import GalleryBookCarousel from '../components/GalleryBookCarousel'
 import jesperLight from '../assets/profile/jesper-nobg.png'
 import jesperDark from '../assets/profile/jesper-dark.png'
 import pixzelLogo from '../assets/logos/pixzel.jpg'
@@ -28,8 +30,10 @@ export default function HomePage() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
-      className="relative z-10 mx-auto flex min-h-[calc(100vh-3.5rem)] md:min-h-screen max-w-[960px] flex-col justify-start md:justify-center px-5 py-8 sm:px-10 md:py-16"
+      className="relative z-10 mx-auto flex max-w-[960px] flex-col px-5 py-8 sm:px-10 md:py-14"
     >
+      {/* Initial Viewport: Hero + Stats */}
+      <div className="flex min-h-[calc(100vh-7rem)] flex-col justify-start md:justify-center">
       {/* Top Hero Section: Portrait Left, Bio Right */}
       <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-[280px_1fr] lg:grid-cols-[300px_1fr] lg:gap-14">
         {/* Portrait (Switches between light and dark modes) */}
@@ -232,6 +236,13 @@ export default function HomePage() {
           </Link>
         </div>
       </div>
+      </div>
+
+      {/* Scroll-Down Project Showcase Carousel */}
+      <ProjectShowcaseCarousel />
+
+      {/* Scroll-Down Gallery 3D Book Carousel */}
+      <GalleryBookCarousel />
     </motion.div>
   )
 }
